@@ -1533,7 +1533,15 @@ int query_for_fabric(struct fabric_info *info)
     ep_attr.tx_ctx_cnt        = 0;
     hints.fabric_attr         = &fabric_attr;
     tx_attr.op_flags          = FI_DELIVERY_COMPLETE;
+#ifdef DISABLE_OFI_INJECT
+    /* Inject is disabled, so do not require the provider to support any inject
+     * buffering. Some HMEM-capable providers (e.g. shm with FI_HMEM) only
+     * advertise inject_size=0; requiring >0 here would reject them in
+     * fi_getinfo before the DISABLE_OFI_INJECT handling below can take effect. */
+    tx_attr.inject_size       = 0;
+#else
     tx_attr.inject_size       = shmem_transport_ofi_max_buffered_send; /* require provider to support this as a min */
+#endif
     hints.tx_attr             = &tx_attr; /* TODO: fill tx_attr */
     hints.rx_attr             = NULL;
     hints.ep_attr             = &ep_attr;
