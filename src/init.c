@@ -108,6 +108,9 @@ shmem_internal_mutex_t shmem_internal_mutex_alloc;
 shmem_internal_mutex_t shmem_internal_mutex_rand_r;
 #endif
 
+/* Set in heap_preinit, read in heap_postinit */
+static int enable_node_ranks = 0;
+
 static char *shmem_internal_thread_level_str[4] = { "SINGLE", "FUNNELED",
                                                     "SERIALIZED", "MULTIPLE" };
 
@@ -193,7 +196,6 @@ shmem_internal_heap_preinit(int tl_requested, int *tl_provided)
     int ret;
 
     int runtime_initialized   = 0;
-    int enable_node_ranks     = 0;
 
     /* Parse environment variables into shmem_internal_params */
     ret = shmem_internal_parse_env();
@@ -364,7 +366,6 @@ shmem_internal_heap_postinit(void)
     int shr_initialized       = 0;
     int randr_initialized     = 0;
     int teams_initialized     = 0;
-    int enable_node_ranks     = 0;
 
     /* create symmetric heap */
     ret = shmem_internal_symmetric_init();
